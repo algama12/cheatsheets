@@ -31,6 +31,7 @@
     font-family: 'Fira Code', monospace;
     font-size: 12px;
     line-height: 1.65;
+    overflow-x: hidden;
   }
 
   .page { max-width: 1440px; margin: 0 auto; padding: 44px 36px; }
@@ -110,7 +111,7 @@
 
   .grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
     gap: 16px;
   }
 
@@ -169,6 +170,7 @@
     border-radius: 0 4px 4px 0;
     padding: 10px 12px;
     overflow-x: auto;
+    max-width: 100%;
     margin-bottom: 8px;
   }
 
@@ -230,6 +232,13 @@
   }
 
   footer span { color: var(--amber); }
+
+@media (max-width: 900px) {
+  .card.span2, .card.span3, .card.span4 { grid-column: span 1; }
+}
+@media (min-width: 901px) and (max-width: 1300px) {
+  .card.span3, .card.span4 { grid-column: span 2; }
+}
 </style>
 </head>
 <body>
@@ -265,14 +274,14 @@
 
 <span class="cm"># Cambiar directorio</span>
 <span class="cmd">cd</span> <span class="path">/var/www</span>
-<span class="cmd">cd</span> ~               <span class="cm"># home</span>
-<span class="cmd">cd</span> ..              <span class="cm"># padre</span>
+<span class="cmd">cd</span> ~               <span class="cm"># ir al directorio home del usuario</span>
+<span class="cmd">cd</span> ..              <span class="cm"># subir un nivel en el árbol de directorios</span>
 <span class="cmd">cd</span> -               <span class="cm"># anterior</span>
 <span class="cmd">cd</span> ~/projects/app
 
 <span class="cm"># Listar</span>
 <span class="cmd">ls</span>
-<span class="cmd">ls</span> <span class="flag">-la</span>             <span class="cm"># detallado + ocultos</span>
+<span class="cmd">ls</span> <span class="flag">-la</span>             <span class="cm"># muestra permisos, propietario, tamaño y archivos ocultos</span>
 <span class="cmd">ls</span> <span class="flag">-lh</span>             <span class="cm"># tamaños legibles</span>
 <span class="cmd">ls</span> <span class="flag">-lt</span>             <span class="cm"># ordenado por fecha</span>
 <span class="cmd">ls</span> <span class="flag">-R</span>              <span class="cm"># recursivo</span>
@@ -327,7 +336,7 @@
 <span class="cmd">less</span> archivo.txt     <span class="cm"># paginado</span>
 <span class="cmd">head</span> <span class="flag">-n</span> <span class="num">20</span> archivo.txt
 <span class="cmd">tail</span> <span class="flag">-n</span> <span class="num">50</span> archivo.txt
-<span class="cmd">tail</span> <span class="flag">-f</span> /var/log/syslog  <span class="cm"># live</span>
+<span class="cmd">tail</span> <span class="flag">-f</span> /var/log/syslog  <span class="cm"># sigue el archivo en tiempo real, útil para logs</span>
 <span class="cmd">tail</span> <span class="flag">-F</span> laravel.log      <span class="cm"># live + rotación</span>
 
 <span class="cm"># Buscar en archivos</span>
@@ -353,11 +362,11 @@
 <span class="cmd">ps</span> aux <span class="op">|</span> <span class="cmd">grep</span> nginx
 <span class="cmd">pgrep</span> <span class="flag">-a</span> nginx
 <span class="cmd">top</span>
-<span class="cmd">htop</span>           <span class="cm"># interactivo</span>
+<span class="cmd">htop</span>           <span class="cm"># versión interactiva con colores y más info</span>
 
 <span class="cm"># Matar procesos</span>
 <span class="cmd">kill</span> <span class="num">1234</span>           <span class="cm"># SIGTERM</span>
-<span class="cmd">kill</span> <span class="flag">-9</span> <span class="num">1234</span>        <span class="cm"># SIGKILL forzado</span>
+<span class="cmd">kill</span> <span class="flag">-9</span> <span class="num">1234</span>        <span class="cm"># fuerza la terminación inmediata, sin cleanup</span>
 <span class="cmd">pkill</span> nginx
 <span class="cmd">pkill</span> <span class="flag">-f</span> <span class="str">"php artisan"</span>
 <span class="cmd">killall</span> node
@@ -629,7 +638,7 @@ cmd <span class="op">|</span> <span class="cmd">tee</span> file.txt   <span clas
         <div class="two-col">
           <div>
             <div class="label">Variables y entorno</div>
-            <pre><code><span class="var">NOMBRE</span>=<span class="str">"Álvaro"</span>        <span class="cm"># sin espacios</span>
+            <pre><code><span class="var">NOMBRE</span>=<span class="str">"Álvaro"</span>        <span class="cm"># sin espacios alrededor del = en bash</span>
 <span class="kw">export</span> <span class="var">PATH</span>=<span class="str">"$HOME/bin:$PATH"</span>
 <span class="kw">echo</span> <span class="var">$VARIABLE</span>
 <span class="kw">echo</span> <span class="str">"Hola <span class="var">$NOMBRE</span>"</span>
@@ -669,7 +678,7 @@ cmd <span class="op">|</span> <span class="cmd">tee</span> file.txt   <span clas
 
   </div>
 
-  <footer>Unix / Linux Cheatsheet &nbsp;·&nbsp; <span>Generado con Claude</span> &nbsp;·&nbsp; tldr.sh · man.openbsd.org</footer>
+  <footer>Unix / Linux Cheatsheet &nbsp;·&nbsp; tldr.sh &nbsp;·&nbsp; man.openbsd.org</footer>
 
 </div>
 </body>

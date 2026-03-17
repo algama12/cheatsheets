@@ -30,6 +30,7 @@
     font-family: 'JetBrains Mono', monospace;
     font-size: 12px;
     line-height: 1.6;
+    overflow-x: hidden;
   }
 
   .page {
@@ -100,7 +101,7 @@
 
   .grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
     gap: 20px;
   }
 
@@ -146,6 +147,7 @@
     border-radius: 6px;
     padding: 12px 14px;
     overflow-x: auto;
+    max-width: 100%;
     margin-bottom: 10px;
     border: 1px solid var(--border);
   }
@@ -226,6 +228,13 @@
   }
 
   footer span { color: var(--red); }
+
+@media (max-width: 900px) {
+  .card.wide, .card.full { grid-column: span 1; }
+}
+@media (min-width: 901px) and (max-width: 1300px) {
+  .card.full { grid-column: span 2; }
+}
 </style>
 </head>
 <body>
@@ -359,7 +368,7 @@
         <div class="two-col">
           <div>
             <div class="label">Generar</div>
-            <pre><code><span class="cm"># Model + todo</span>
+            <pre><code><span class="cm"># Model + migración + factory + seed + controller</span>
 php artisan make:model <span class="cls">Post</span> -mfsc
 
 php artisan make:controller <span class="cls">PostController</span> -r
@@ -833,7 +842,7 @@ php artisan queue:work --tries=<span class="num">3</span></code></pre>
   </div>
 
   <footer>
-    Laravel Cheatsheet · Generado con <span>Claude</span> · laravel.com/docs
+    Laravel Cheatsheet · laravel.com/docs
   </footer>
 
 </div>

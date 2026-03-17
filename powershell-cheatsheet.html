@@ -33,6 +33,7 @@
     font-family: 'IBM Plex Mono', monospace;
     font-size: 12px;
     line-height: 1.6;
+    overflow-x: hidden;
   }
 
   .page { max-width: 1440px; margin: 0 auto; padding: 44px 36px; }
@@ -98,7 +99,7 @@
 
   .grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
     gap: 16px;
   }
 
@@ -167,6 +168,7 @@
     border-radius: 3px;
     padding: 10px 12px;
     overflow-x: auto;
+    max-width: 100%;
     margin-bottom: 8px;
   }
 
@@ -229,6 +231,13 @@
   }
 
   footer span { color: var(--accent2); }
+
+@media (max-width: 900px) {
+  .card.span2, .card.span3, .card.span4 { grid-column: span 1; }
+}
+@media (min-width: 901px) and (max-width: 1300px) {
+  .card.span3, .card.span4 { grid-column: span 2; }
+}
 </style>
 </head>
 <body>
@@ -261,7 +270,7 @@
 <span class="cm"># Listar</span>
 <span class="cmd">Get-ChildItem</span>          <span class="cm"># ls / dir</span>
 <span class="cmd">Get-ChildItem</span> <span class="param">-Recurse</span> <span class="param">-Filter</span> <span class="str">*.log</span>
-<span class="cmd">Get-ChildItem</span> <span class="param">-Force</span>   <span class="cm"># ocultos</span>
+<span class="cmd">Get-ChildItem</span> <span class="param">-Force</span>   <span class="cm"># incluye archivos y carpetas ocultos</span>
 
 <span class="cm"># Crear / copiar / mover</span>
 <span class="cmd">New-Item</span> <span class="str">'C:\temp\x'</span> <span class="param">-ItemType</span> Directory
@@ -558,7 +567,7 @@
 <span class="var">$s</span><span class="op">.</span>Substring(<span class="num">5</span>, <span class="num">5</span>)
 <span class="var">$s</span> <span class="op">-replace</span> <span class="str">'[aeiou]'</span>, <span class="str">'*'</span>
 <span class="var">$s</span> <span class="op">-match</span> <span class="str">'\d+'</span>; <span class="var">$Matches</span>[<span class="num">0</span>]
-<span class="str">"-"</span> <span class="op">*</span> <span class="num">40</span>               <span class="cm"># repetir</span></code></pre>
+<span class="str">"-"</span> <span class="op">*</span> <span class="num">40</span>               <span class="cm"># repite el string N veces</span></code></pre>
           </div>
           <div>
             <div class="label">Fechas y tiempo</div>
@@ -625,7 +634,7 @@
 
   </div>
 
-  <footer>PowerShell Cheatsheet &nbsp;·&nbsp; <span>Generado con Claude</span> &nbsp;·&nbsp; learn.microsoft.com/powershell</footer>
+  <footer>PowerShell Cheatsheet &nbsp;·&nbsp; learn.microsoft.com/powershell</footer>
 
 </div>
 </body>
