@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unix / Linux Cheatsheet</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fira+Code:wght@400;500&family=Archivo:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0d0a;
+    --surface: #161310;
+    --card: #1c1814;
+    --border: #2e2720;
+    --amber: #f59e0b;
+    --amber2: #fbbf24;
+    --text: #e8dcc8;
+    --muted: #6b5d48;
+    --green: #86efac;
+    --cyan: #67e8f9;
+    --red: #fca5a5;
+    --blue: #93c5fd;
+    --purple: #d8b4fe;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse 60% 30% at 50% 0%, rgba(245,158,11,0.08) 0%, transparent 50%);
+    color: var(--text);
+    font-family: 'Fira Code', monospace;
+    font-size: 12px;
+    line-height: 1.65;
+  }
+
+  .page { max-width: 1440px; margin: 0 auto; padding: 44px 36px; }
+
+  header {
+    display: flex;
+    align-items: flex-end;
+    gap: 24px;
+    margin-bottom: 44px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, var(--amber) 0%, transparent 60%);
+  }
+
+  .prompt {
+    font-family: 'Fira Code', monospace;
+    font-size: 13px;
+  }
+
+  .prompt .user { color: var(--green); }
+  .prompt .at { color: var(--muted); }
+  .prompt .host { color: var(--cyan); }
+  .prompt .path { color: var(--blue); }
+  .prompt .dollar { color: var(--amber); margin: 0 6px; }
+
+  .logo {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: 46px;
+    letter-spacing: -1px;
+    line-height: 1;
+    color: var(--amber2);
+  }
+
+  .logo-sub {
+    font-family: 'Archivo', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .header-right {
+    margin-left: auto;
+    text-align: right;
+  }
+
+  .systems {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+
+  .sys-tag {
+    background: rgba(245,158,11,0.1);
+    border: 1px solid rgba(245,158,11,0.25);
+    color: var(--amber);
+    font-size: 10px;
+    font-family: 'Archivo', sans-serif;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 3px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .card.span2 { grid-column: span 2; }
+  .card.span3 { grid-column: span 3; }
+  .card.span4 { grid-column: span 4; }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .card-header .bullet {
+    color: var(--amber);
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .card-header h2 {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    color: var(--amber2);
+    text-transform: uppercase;
+  }
+
+  .card-body { padding: 14px; }
+
+  .label {
+    font-size: 9px;
+    font-family: 'Archivo', sans-serif;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin: 12px 0 6px;
+  }
+
+  .label:first-child { margin-top: 0; }
+
+  pre {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--amber);
+    border-radius: 0 4px 4px 0;
+    padding: 10px 12px;
+    overflow-x: auto;
+    margin-bottom: 8px;
+  }
+
+  pre:last-child { margin-bottom: 0; }
+
+  code {
+    font-family: 'Fira Code', monospace;
+    font-size: 11.5px;
+    line-height: 1.8;
+  }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+  /* Syntax */
+  .cmd { color: var(--amber2); font-weight: 500; }
+  .flag { color: var(--cyan); }
+  .str { color: var(--green); }
+  .cm { color: var(--muted); font-style: italic; }
+  .var { color: var(--purple); }
+  .num { color: #fb923c; }
+  .path { color: var(--blue); }
+  .op { color: #57534e; }
+  .kw { color: var(--red); }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  th {
+    background: var(--surface);
+    color: var(--amber);
+    font-family: 'Archivo', sans-serif;
+    font-weight: 500;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    padding: 6px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 5px 10px;
+    border-bottom: 1px solid rgba(46,39,32,0.6);
+    vertical-align: top;
+  }
+  td:first-child { color: var(--amber2); font-weight: 500; white-space: nowrap; }
+  td:last-child { color: var(--muted); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(245,158,11,0.04); }
+
+  footer {
+    margin-top: 36px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  footer span { color: var(--amber); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div>
+      <div class="prompt">
+        <span class="user">user</span><span class="at">@</span><span class="host">server</span><span class="op">:</span><span class="path">~</span><span class="dollar">$</span><span style="color:var(--text)">_</span>
+      </div>
+      <div class="logo">Unix / Linux</div>
+      <div class="logo-sub">Shell Command Reference &amp; Cheatsheet</div>
+    </div>
+    <div class="header-right">
+      <div class="systems">
+        <span class="sys-tag">bash</span>
+        <span class="sys-tag">zsh</span>
+        <span class="sys-tag">Ubuntu</span>
+        <span class="sys-tag">Debian</span>
+        <span class="sys-tag">macOS</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="grid">
+
+    <!-- NAVEGACIÓN -->
+    <div class="card">
+      <div class="card-header"><span class="bullet">▸</span><h2>Navegación</h2></div>
+      <div class="card-body">
+        <pre><code><span class="cm"># Directorio actual</span>
+<span class="cmd">pwd</span>
+
+<span class="cm"># Cambiar directorio</span>
+<span class="cmd">cd</span> <span class="path">/var/www</span>
+<span class="cmd">cd</span> ~               <span class="cm"># home</span>
+<span class="cmd">cd</span> ..              <span class="cm"># padre</span>
+<span class="cmd">cd</span> -               <span class="cm"># anterior</span>
+<span class="cmd">cd</span> ~/projects/app
+
+<span class="cm"># Listar</span>
+<span class="cmd">ls</span>
+<span class="cmd">ls</span> <span class="flag">-la</span>             <span class="cm"># detallado + ocultos</span>
+<span class="cmd">ls</span> <span class="flag">-lh</span>             <span class="cm"># tamaños legibles</span>
+<span class="cmd">ls</span> <span class="flag">-lt</span>             <span class="cm"># ordenado por fecha</span>
+<span class="cmd">ls</span> <span class="flag">-R</span>              <span class="cm"># recursivo</span>
+<span class="cmd">tree</span> <span class="flag">-L</span> <span class="num">2</span>          <span class="cm"># árbol 2 niveles</span>
+
+<span class="cm"># Buscar archivos</span>
+<span class="cmd">find</span> . <span class="flag">-name</span> <span class="str">"*.php"</span>
+<span class="cmd">find</span> . <span class="flag">-type</span> f <span class="flag">-mtime</span> <span class="flag">-7</span>    <span class="cm"># últimos 7d</span>
+<span class="cmd">find</span> . <span class="flag">-size</span> +100M
+<span class="cmd">find</span> . <span class="flag">-name</span> <span class="str">"*.log"</span> <span class="flag">-delete</span>
+<span class="cmd">locate</span> <span class="str">nginx.conf</span></code></pre>
+      </div>
+    </div>
+
+    <!-- ARCHIVOS -->
+    <div class="card">
+      <div class="card-header"><span class="bullet">▸</span><h2>Archivos &amp; Dirs</h2></div>
+      <div class="card-body">
+        <pre><code><span class="cm"># Crear</span>
+<span class="cmd">touch</span> archivo.txt
+<span class="cmd">mkdir</span> nueva-carpeta
+<span class="cmd">mkdir</span> <span class="flag">-p</span> a/b/c      <span class="cm"># crea toda la ruta</span>
+
+<span class="cm"># Copiar / mover / borrar</span>
+<span class="cmd">cp</span> a.txt b.txt
+<span class="cmd">cp</span> <span class="flag">-r</span> carpeta/ destino/
+<span class="cmd">mv</span> old.txt new.txt
+<span class="cmd">mv</span> *.log /var/logs/
+<span class="cmd">rm</span> archivo.txt
+<span class="cmd">rm</span> <span class="flag">-rf</span> carpeta/     <span class="cm"># ¡cuidado!</span>
+<span class="cmd">rmdir</span> carpeta-vacia
+
+<span class="cm"># Links</span>
+<span class="cmd">ln</span> <span class="flag">-s</span> /src/path link-name    <span class="cm"># simbólico</span>
+<span class="cmd">ln</span> archivo.txt hardlink.txt    <span class="cm"># duro</span>
+
+<span class="cm"># Info de archivo</span>
+<span class="cmd">file</span> imagen.png
+<span class="cmd">stat</span> archivo.txt
+<span class="cmd">du</span> <span class="flag">-sh</span> carpeta/
+<span class="cmd">du</span> <span class="flag">-sh</span> * <span class="op">|</span> <span class="cmd">sort</span> <span class="flag">-rh</span>
+<span class="cmd">df</span> <span class="flag">-h</span>               <span class="cm"># espacio en disco</span></code></pre>
+      </div>
+    </div>
+
+    <!-- CONTENIDO -->
+    <div class="card">
+      <div class="card-header"><span class="bullet">▸</span><h2>Ver &amp; Buscar texto</h2></div>
+      <div class="card-body">
+        <pre><code><span class="cm"># Ver contenido</span>
+<span class="cmd">cat</span> archivo.txt
+<span class="cmd">less</span> archivo.txt     <span class="cm"># paginado</span>
+<span class="cmd">head</span> <span class="flag">-n</span> <span class="num">20</span> archivo.txt
+<span class="cmd">tail</span> <span class="flag">-n</span> <span class="num">50</span> archivo.txt
+<span class="cmd">tail</span> <span class="flag">-f</span> /var/log/syslog  <span class="cm"># live</span>
+<span class="cmd">tail</span> <span class="flag">-F</span> laravel.log      <span class="cm"># live + rotación</span>
+
+<span class="cm"># Buscar en archivos</span>
+<span class="cmd">grep</span> <span class="str">"error"</span> log.txt
+<span class="cmd">grep</span> <span class="flag">-ri</span> <span class="str">"error"</span> .           <span class="cm"># recursivo, case-insensitive</span>
+<span class="cmd">grep</span> <span class="flag">-n</span>  <span class="str">"error"</span> log.txt      <span class="cm"># con nº línea</span>
+<span class="cmd">grep</span> <span class="flag">-v</span>  <span class="str">"debug"</span> log.txt      <span class="cm"># excluir</span>
+<span class="cmd">grep</span> <span class="flag">-E</span>  <span class="str">"err(or)?"</span> log.txt   <span class="cm"># regex</span>
+<span class="cmd">grep</span> <span class="flag">-c</span>  <span class="str">"error"</span> log.txt      <span class="cm"># contar</span>
+
+<span class="cm"># Alternativa más rápida</span>
+<span class="cmd">rg</span> <span class="str">"pattern"</span> .              <span class="cm"># ripgrep</span>
+<span class="cmd">ag</span> <span class="str">"pattern"</span>               <span class="cm"># silver searcher</span></code></pre>
+      </div>
+    </div>
+
+    <!-- PROCESOS -->
+    <div class="card">
+      <div class="card-header"><span class="bullet">▸</span><h2>Procesos</h2></div>
+      <div class="card-body">
+        <pre><code><span class="cm"># Listar procesos</span>
+<span class="cmd">ps</span> aux
+<span class="cmd">ps</span> aux <span class="op">|</span> <span class="cmd">grep</span> nginx
+<span class="cmd">pgrep</span> <span class="flag">-a</span> nginx
+<span class="cmd">top</span>
+<span class="cmd">htop</span>           <span class="cm"># interactivo</span>
+
+<span class="cm"># Matar procesos</span>
+<span class="cmd">kill</span> <span class="num">1234</span>           <span class="cm"># SIGTERM</span>
+<span class="cmd">kill</span> <span class="flag">-9</span> <span class="num">1234</span>        <span class="cm"># SIGKILL forzado</span>
+<span class="cmd">pkill</span> nginx
+<span class="cmd">pkill</span> <span class="flag">-f</span> <span class="str">"php artisan"</span>
+<span class="cmd">killall</span> node
+
+<span class="cm"># Background / foreground</span>
+<span class="cmd">comando</span> &amp;           <span class="cm"># en background</span>
+<span class="cmd">nohup</span> cmd &amp;         <span class="cm"># persiste al cerrar sesión</span>
+<span class="cmd">jobs</span>                <span class="cm"># listar jobs</span>
+<span class="cmd">fg</span> <span class="num">%1</span>               <span class="cm"># traer al frente</span>
+<span class="cmd">bg</span> <span class="num">%1</span>               <span class="cm"># enviar a bg</span>
+
+<span class="cm"># Recursos</span>
+<span class="cmd">free</span> <span class="flag">-h</span>             <span class="cm"># memoria</span>
+<span class="cmd">vmstat</span> <span class="num">1</span>
+<span class="cmd">iostat</span> <span class="flag">-x</span> <span class="num">1</span></code></pre>
+      </div>
+    </div>
+
+    <!-- PERMISOS -->
+    <div class="card span2">
+      <div class="card-header"><span class="bullet">▸</span><h2>Permisos &amp; Usuarios</h2></div>
+      <div class="card-body">
+        <div class="two-col">
+          <div>
+            <div class="label">chmod</div>
+            <pre><code><span class="cmd">chmod</span> <span class="num">755</span> archivo       <span class="cm"># rwxr-xr-x</span>
+<span class="cmd">chmod</span> <span class="num">644</span> archivo       <span class="cm"># rw-r--r--</span>
+<span class="cmd">chmod</span> <span class="num">600</span> ~/.ssh/id_rsa  <span class="cm"># solo owner</span>
+<span class="cmd">chmod</span> <span class="flag">-R</span> <span class="num">755</span> carpeta/
+<span class="cmd">chmod</span> +x script.sh     <span class="cm"># añadir ejecución</span>
+<span class="cmd">chmod</span> u+w,g-w archivo
+
+<span class="cm"># octal: r=4 w=2 x=1</span>
+<span class="cm"># 7=rwx  6=rw-  5=r-x  4=r--</span></code></pre>
+
+            <div class="label">chown</div>
+            <pre><code><span class="cmd">chown</span> user:group archivo
+<span class="cmd">chown</span> <span class="flag">-R</span> www-data:www-data <span class="path">/var/www</span>
+<span class="cmd">chgrp</span> developers archivo</code></pre>
+          </div>
+          <div>
+            <div class="label">Usuarios y sudo</div>
+            <pre><code><span class="cmd">whoami</span>
+<span class="cmd">id</span>                   <span class="cm"># uid, gid, grupos</span>
+<span class="cmd">groups</span>               <span class="cm"># mis grupos</span>
+<span class="cmd">who</span>                  <span class="cm"># usuarios conectados</span>
+<span class="cmd">w</span>                    <span class="cm"># más detalle</span>
+
+<span class="cmd">sudo</span> comando
+<span class="cmd">sudo</span> <span class="flag">-u</span> www-data cmd
+<span class="cmd">sudo</span> <span class="flag">-i</span>              <span class="cm"># shell root</span>
+<span class="cmd">su</span> <span class="flag">-</span> usuario
+
+<span class="cmd">useradd</span> <span class="flag">-m</span> newuser
+<span class="cmd">usermod</span> <span class="flag">-aG</span> sudo newuser
+<span class="cmd">passwd</span> usuario
+<span class="cmd">userdel</span> <span class="flag">-r</span> usuario</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RED -->
+    <div class="card span2">
+      <div class="card-header"><span class="bullet">▸</span><h2>Red</h2></div>
+      <div class="card-body">
+        <div class="two-col">
+          <div>
+            <div class="label">Diagnóstico</div>
+            <pre><code><span class="cmd">ip</span> addr              <span class="cm"># interfaces</span>
+<span class="cmd">ip</span> route             <span class="cm"># rutas</span>
+<span class="cmd">ifconfig</span>             <span class="cm"># legacy</span>
+<span class="cmd">ping</span> <span class="flag">-c</span> <span class="num">4</span> 8.8.8.8
+<span class="cmd">traceroute</span> google.com
+<span class="cmd">nslookup</span> google.com
+<span class="cmd">dig</span> +short google.com
+<span class="cmd">host</span> google.com
+<span class="cmd">ss</span> <span class="flag">-tulnp</span>            <span class="cm"># puertos abiertos</span>
+<span class="cmd">netstat</span> <span class="flag">-tulnp</span>       <span class="cm"># legacy</span>
+<span class="cmd">curl</span> ifconfig.me      <span class="cm"># IP pública</span></code></pre>
+          </div>
+          <div>
+            <div class="label">Transferencia</div>
+            <pre><code><span class="cm"># curl</span>
+<span class="cmd">curl</span> <span class="flag">-O</span> https://url/file.tar.gz
+<span class="cmd">curl</span> <span class="flag">-I</span> https://example.com   <span class="cm"># headers</span>
+<span class="cmd">curl</span> <span class="flag">-X POST</span> <span class="flag">-H</span> <span class="str">"Content-Type: application/json"</span> \
+  <span class="flag">-d</span> <span class="str">'{"key":"val"}'</span> https://api/endpoint
+<span class="cmd">curl</span> <span class="flag">-u</span> user:pass https://api/endpoint
+
+<span class="cm"># wget / rsync / scp</span>
+<span class="cmd">wget</span> <span class="flag">-c</span> https://url/file.zip   <span class="cm"># con resume</span>
+<span class="cmd">scp</span> local.txt user@host:/tmp/
+<span class="cmd">scp</span> <span class="flag">-r</span> user@host:/path ./local/
+<span class="cmd">rsync</span> <span class="flag">-avz</span> src/ user@host:/dst/
+<span class="cmd">rsync</span> <span class="flag">-avz --delete</span> src/ dst/</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAQUETES -->
+    <div class="card">
+      <div class="card-header"><span class="bullet">▸</span><h2>Paquetes</h2></div>
+      <div class="card-body">
+        <div class="label">apt (Debian/Ubuntu)</div>
+        <pre><code><span class="cmd">apt</span> update
+<span class="cmd">apt</span> upgrade <span class="flag">-y</span>
+<span class="cmd">apt</span> install nginx php8.3
+<span class="cmd">apt</span> remove nginx
+<span class="cmd">apt</span> autoremove
+<span class="cmd">apt</span> search nginx
+<span class="cmd">apt</span> show nginx
+<span class="cmd">dpkg</span> <span class="flag">-l</span>           <span class="cm"># listar instalados</span>
+<span class="cmd">dpkg</span> <span class="flag">-i</span> pkg.deb</code></pre>
+
+        <div class="label">brew (macOS)</div>
+        <pre><code><span class="cmd">brew</span> install php
+<span class="cmd">brew</span> upgrade
+<span class="cmd">brew</span> list
+<span class="cmd">brew</span> services list</code></pre>
+      </div>
+    </div>
+
+    <!-- SSH -->
+    <div class="card">
+      <div class="card-header"><span class="bullet">▸</span><h2>SSH</h2></div>
+      <div class="card-body">
+        <pre><code><span class="cm"># Conectar</span>
+<span class="cmd">ssh</span> user@host
+<span class="cmd">ssh</span> <span class="flag">-p</span> <span class="num">2222</span> user@host
+<span class="cmd">ssh</span> <span class="flag">-i</span> ~/.ssh/id_rsa user@host
+
+<span class="cm"># Generar clave</span>
+<span class="cmd">ssh-keygen</span> <span class="flag">-t</span> ed25519 <span class="flag">-C</span> <span class="str">"email@x.com"</span>
+
+<span class="cm"># Copiar clave pública</span>
+<span class="cmd">ssh-copy-id</span> user@host
+
+<span class="cm"># Config (~/.ssh/config)</span>
+Host myserver
+  HostName 192.168.1.10
+  User ubuntu
+  IdentityFile ~/.ssh/id_rsa
+  Port 22
+
+<span class="cm"># Túnel local → remoto</span>
+<span class="cmd">ssh</span> <span class="flag">-L</span> <span class="num">8080</span>:localhost:<span class="num">80</span> user@host
+<span class="cm"># Túnel remoto → local</span>
+<span class="cmd">ssh</span> <span class="flag">-R</span> <span class="num">9000</span>:localhost:<span class="num">3000</span> user@host</code></pre>
+      </div>
+    </div>
+
+    <!-- TEXTO AWK/SED -->
+    <div class="card">
+      <div class="card-header"><span class="bullet">▸</span><h2>sed &amp; awk</h2></div>
+      <div class="card-body">
+        <div class="label">sed</div>
+        <pre><code><span class="cm"># Reemplazar</span>
+<span class="cmd">sed</span> <span class="str">'s/foo/bar/'</span> file       <span class="cm"># primera ocurrencia</span>
+<span class="cmd">sed</span> <span class="str">'s/foo/bar/g'</span> file      <span class="cm"># todas</span>
+<span class="cmd">sed</span> <span class="flag">-i</span> <span class="str">'s/foo/bar/g'</span> file   <span class="cm"># in-place</span>
+<span class="cmd">sed</span> <span class="str">'/^#/d'</span> file            <span class="cm"># borrar comentarios</span>
+<span class="cmd">sed</span> <span class="flag">-n</span> <span class="str">'10,20p'</span> file        <span class="cm"># líneas 10-20</span></code></pre>
+
+        <div class="label">awk</div>
+        <pre><code><span class="cmd">awk</span> <span class="str">'{print $1}'</span> file       <span class="cm"># 1ª columna</span>
+<span class="cmd">awk</span> <span class="flag">-F:</span> <span class="str">'{print $1,$3}'</span> /etc/passwd
+<span class="cmd">awk</span> <span class="str">'$3 > 1000'</span> /etc/passwd  <span class="cm"># filtrar</span>
+<span class="cmd">awk</span> <span class="str">'{sum += $1} END {print sum}'</span> file
+<span class="cmd">awk</span> <span class="str">'/pattern/ {print NR": "$0}'</span> file</code></pre>
+      </div>
+    </div>
+
+    <!-- PIPELINES Y REDIRECCIONES -->
+    <div class="card span2">
+      <div class="card-header"><span class="bullet">▸</span><h2>Pipelines, Redirecciones &amp; Shortcuts</h2></div>
+      <div class="card-body">
+        <div class="two-col">
+          <div>
+            <div class="label">Redirecciones</div>
+            <pre><code>cmd <span class="op">></span>  file.txt      <span class="cm"># stdout → archivo</span>
+cmd <span class="op">>></span> file.txt      <span class="cm"># stdout append</span>
+cmd <span class="op">2></span> err.txt       <span class="cm"># stderr → archivo</span>
+cmd <span class="op">&></span>  all.txt       <span class="cm"># stdout+stderr</span>
+cmd <span class="op"><</span>  file.txt      <span class="cm"># stdin desde archivo</span>
+cmd1 <span class="op">|</span> cmd2          <span class="cm"># pipe stdout → stdin</span>
+cmd1 <span class="op">|&</span> cmd2          <span class="cm"># pipe stdout+stderr</span>
+cmd <span class="op">|</span> <span class="cmd">tee</span> file.txt   <span class="cm"># pantalla Y archivo</span>
+
+<span class="cm"># Combinar</span>
+<span class="cmd">cat</span> *.log <span class="op">|</span> <span class="cmd">grep</span> ERROR <span class="op">|</span> <span class="cmd">sort</span> <span class="op">|</span> <span class="cmd">uniq</span> <span class="flag">-c</span> <span class="op">|</span> <span class="cmd">sort</span> <span class="flag">-rn</span></code></pre>
+          </div>
+          <div>
+            <div class="label">Atajos de Bash/Zsh</div>
+            <pre><code><span class="cm"># Historial</span>
+<span class="cmd">history</span>
+<span class="cmd">!!</span>              <span class="cm"># repetir último cmd</span>
+<span class="cmd">!nginx</span>          <span class="cm"># último cmd con "nginx"</span>
+<span class="cmd">ctrl+r</span>         <span class="cm"># buscar en historial</span>
+
+<span class="cm"># Expansión</span>
+<span class="cmd">cp</span> archivo{.bak,.txt}  <span class="cm"># crea ambos</span>
+<span class="cmd">mv</span> foto.{jpg,png}      <span class="cm"># renombra extensión</span>
+<span class="cmd">mkdir</span> {a,b,c}/logs     <span class="cm"># 3 carpetas</span>
+
+<span class="cm"># Sustitución de comandos</span>
+<span class="var">$(</span><span class="cmd">date</span> +%Y%m%d<span class="var">)</span>
+<span class="cmd">echo</span> <span class="str">"Son las <span class="var">$(</span><span class="cmd">date</span> +%H:%M<span class="var">)</span>"</span>
+<span class="cmd">kill</span> <span class="var">$(</span><span class="cmd">pgrep</span> nginx<span class="var">)</span></code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMPRESIÓN -->
+    <div class="card">
+      <div class="card-header"><span class="bullet">▸</span><h2>Compresión</h2></div>
+      <div class="card-body">
+        <div class="label">tar</div>
+        <pre><code><span class="cm"># Comprimir</span>
+<span class="cmd">tar</span> <span class="flag">-czf</span> arch.tar.gz carpeta/
+<span class="cmd">tar</span> <span class="flag">-cjf</span> arch.tar.bz2 carpeta/
+<span class="cmd">tar</span> <span class="flag">-cJf</span> arch.tar.xz carpeta/
+
+<span class="cm"># Descomprimir</span>
+<span class="cmd">tar</span> <span class="flag">-xzf</span> arch.tar.gz
+<span class="cmd">tar</span> <span class="flag">-xzf</span> arch.tar.gz <span class="flag">-C</span> /dst/
+
+<span class="cm"># Ver contenido sin extraer</span>
+<span class="cmd">tar</span> <span class="flag">-tzf</span> arch.tar.gz</code></pre>
+
+        <div class="label">zip / gzip</div>
+        <pre><code><span class="cmd">zip</span> <span class="flag">-r</span> arch.zip carpeta/
+<span class="cmd">unzip</span> arch.zip <span class="flag">-d</span> /destino/
+<span class="cmd">gzip</span> archivo.txt       <span class="cm"># → archivo.txt.gz</span>
+<span class="cmd">gunzip</span> archivo.txt.gz</code></pre>
+      </div>
+    </div>
+
+    <!-- SYSTEMD / CRON -->
+    <div class="card">
+      <div class="card-header"><span class="bullet">▸</span><h2>Systemd &amp; Cron</h2></div>
+      <div class="card-body">
+        <div class="label">systemctl</div>
+        <pre><code><span class="cmd">systemctl</span> status nginx
+<span class="cmd">systemctl</span> start|stop|restart nginx
+<span class="cmd">systemctl</span> enable|disable nginx
+<span class="cmd">systemctl</span> reload nginx
+<span class="cmd">systemctl</span> list-units <span class="flag">--type</span>=service
+<span class="cmd">journalctl</span> <span class="flag">-u</span> nginx <span class="flag">-f</span>     <span class="cm"># logs live</span>
+<span class="cmd">journalctl</span> <span class="flag">-u</span> nginx <span class="flag">--since</span> <span class="str">"1h ago"</span></code></pre>
+
+        <div class="label">crontab</div>
+        <pre><code><span class="cmd">crontab</span> <span class="flag">-e</span>         <span class="cm"># editar cron del user</span>
+<span class="cmd">crontab</span> <span class="flag">-l</span>         <span class="cm"># listar</span>
+
+<span class="cm"># min hora dia mes diasemana cmd</span>
+<span class="str">*/5  *  * * *</span> <span class="path">/usr/bin/php</span> script.php
+<span class="str">0    2  * * *</span> <span class="path">/bin/bash</span> backup.sh
+<span class="str">@reboot</span>       <span class="path">/usr/bin/php</span> artisan schedule:run</code></pre>
+      </div>
+    </div>
+
+    <!-- VARIABLES Y SCRIPTS -->
+    <div class="card span2">
+      <div class="card-header"><span class="bullet">▸</span><h2>Variables &amp; Scripting bash</h2></div>
+      <div class="card-body">
+        <div class="two-col">
+          <div>
+            <div class="label">Variables y entorno</div>
+            <pre><code><span class="var">NOMBRE</span>=<span class="str">"Álvaro"</span>        <span class="cm"># sin espacios</span>
+<span class="kw">export</span> <span class="var">PATH</span>=<span class="str">"$HOME/bin:$PATH"</span>
+<span class="kw">echo</span> <span class="var">$VARIABLE</span>
+<span class="kw">echo</span> <span class="str">"Hola <span class="var">$NOMBRE</span>"</span>
+<span class="kw">echo</span> <span class="str">"Home: <span class="var">$HOME</span>"</span>
+<span class="kw">echo</span> <span class="str">"Shell: <span class="var">$SHELL</span>"</span>
+<span class="kw">echo</span> <span class="str">"PID: <span class="var">$$</span>"</span>
+<span class="kw">echo</span> <span class="str">"Último exit: <span class="var">$?</span>"</span>
+<span class="kw">unset</span> <span class="var">VARIABLE</span>
+<span class="kw">env</span> <span class="op">|</span> <span class="cmd">grep</span> HOME
+<span class="kw">printenv</span> <span class="var">PATH</span></code></pre>
+          </div>
+          <div>
+            <div class="label">Script básico</div>
+            <pre><code><span class="cm">#!/bin/bash</span>
+<span class="kw">set</span> <span class="flag">-euo</span> pipefail     <span class="cm"># modo estricto</span>
+
+<span class="cm"># Argumentos</span>
+<span class="var">$0</span>   <span class="cm"># nombre del script</span>
+<span class="var">$1</span>   <span class="cm"># primer argumento</span>
+<span class="var">$#</span>   <span class="cm"># número de argumentos</span>
+<span class="var">$@</span>   <span class="cm"># todos los argumentos</span>
+
+<span class="cm"># Condicional de archivos</span>
+<span class="kw">if</span> [[ <span class="flag">-f</span> <span class="str">"$1"</span> ]]; <span class="kw">then</span>
+  <span class="kw">echo</span> <span class="str">"Es un archivo"</span>
+<span class="kw">elif</span> [[ <span class="flag">-d</span> <span class="str">"$1"</span> ]]; <span class="kw">then</span>
+  <span class="kw">echo</span> <span class="str">"Es un directorio"</span>
+<span class="kw">fi</span>
+
+<span class="cm"># Tests: -f archivo -d dir -e existe</span>
+<span class="cm">#        -r legible -w escribible -x ejecutable</span>
+<span class="cm">#        -z string vacío -n string no vacío</span></code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>Unix / Linux Cheatsheet &nbsp;·&nbsp; <span>Generado con Claude</span> &nbsp;·&nbsp; tldr.sh · man.openbsd.org</footer>
+
+</div>
+</body>
+</html>

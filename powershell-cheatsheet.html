@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PowerShell Cheatsheet</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050c1a;
+    --surface: #091223;
+    --card: #0d1a2e;
+    --border: #1a2e4a;
+    --accent: #2e6bff;
+    --accent2: #00c2ff;
+    --text: #c8d8f0;
+    --muted: #4a6080;
+    --green: #00e5a0;
+    --yellow: #ffd166;
+    --red: #ff4d6d;
+    --orange: #ff9f43;
+    --purple: #b06cff;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse 80% 40% at 50% -10%, rgba(46,107,255,0.12) 0%, transparent 60%),
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(26,46,74,0.3) 39px, rgba(26,46,74,0.3) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(26,46,74,0.15) 39px, rgba(26,46,74,0.15) 40px);
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .page { max-width: 1440px; margin: 0 auto; padding: 44px 36px; }
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 44px;
+    position: relative;
+  }
+
+  .header-accent {
+    width: 6px;
+    height: 72px;
+    background: linear-gradient(to bottom, var(--accent2), var(--accent));
+    margin-right: 20px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  .logo-block {}
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    letter-spacing: 4px;
+    line-height: 1;
+    background: linear-gradient(120deg, var(--accent2), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .logo-sub {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .header-right {
+    margin-left: auto;
+    text-align: right;
+  }
+
+  .ver {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 3px;
+    color: var(--accent);
+  }
+
+  .ver-sub {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--accent);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 40px;
+    background: linear-gradient(to bottom, rgba(46,107,255,0.06), transparent);
+    pointer-events: none;
+  }
+
+  .card.span2 { grid-column: span 2; }
+  .card.span3 { grid-column: span 3; }
+  .card.span4 { grid-column: span 4; }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-header .icon {
+    font-size: 13px;
+    width: 20px;
+    text-align: center;
+  }
+
+  .card-header h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 15px;
+    letter-spacing: 2px;
+    color: var(--accent2);
+  }
+
+  .card-body { padding: 14px; }
+
+  .label {
+    font-size: 9px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin: 12px 0 6px;
+    border-left: 2px solid var(--accent);
+    padding-left: 6px;
+  }
+
+  .label:first-child { margin-top: 0; }
+
+  pre {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 10px 12px;
+    overflow-x: auto;
+    margin-bottom: 8px;
+  }
+
+  pre:last-child { margin-bottom: 0; }
+
+  code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    line-height: 1.8;
+  }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+  /* Syntax */
+  .kw { color: var(--accent2); font-weight: 600; }
+  .cmd { color: #7dd3fc; }
+  .str { color: var(--green); }
+  .cm { color: var(--muted); font-style: italic; }
+  .var { color: var(--orange); }
+  .num { color: var(--yellow); }
+  .param { color: var(--purple); }
+  .op { color: #64748b; }
+  .type { color: #f472b6; }
+  .flag { color: var(--yellow); }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  th {
+    background: var(--surface);
+    color: var(--accent2);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 600;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 6px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 5px 10px;
+    border-bottom: 1px solid rgba(26,46,74,0.5);
+    vertical-align: top;
+  }
+  td:first-child { color: var(--orange); font-weight: 600; white-space: nowrap; }
+  td:last-child { color: var(--muted); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(46,107,255,0.04); }
+
+  footer {
+    margin-top: 36px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  footer span { color: var(--accent2); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div class="header-accent"></div>
+    <div class="logo-block">
+      <div class="logo">PowerShell</div>
+      <div class="logo-sub">Command Reference &amp; Cheatsheet</div>
+    </div>
+    <div class="header-right">
+      <div class="ver">PS 5.1 / 7.x</div>
+      <div class="ver-sub">Windows · Linux · macOS</div>
+    </div>
+  </header>
+
+  <div class="grid">
+
+    <!-- NAVEGACIÓN -->
+    <div class="card">
+      <div class="card-header"><span class="icon">📁</span><h2>Navegación &amp; Archivos</h2></div>
+      <div class="card-body">
+        <pre><code><span class="cm"># Ubicación actual</span>
+<span class="cmd">Get-Location</span>          <span class="cm"># pwd</span>
+<span class="cmd">Set-Location</span> <span class="str">C:\Users</span> <span class="cm"># cd</span>
+<span class="cmd">Push-Location</span> <span class="var">$path</span>
+<span class="cmd">Pop-Location</span>
+
+<span class="cm"># Listar</span>
+<span class="cmd">Get-ChildItem</span>          <span class="cm"># ls / dir</span>
+<span class="cmd">Get-ChildItem</span> <span class="param">-Recurse</span> <span class="param">-Filter</span> <span class="str">*.log</span>
+<span class="cmd">Get-ChildItem</span> <span class="param">-Force</span>   <span class="cm"># ocultos</span>
+
+<span class="cm"># Crear / copiar / mover</span>
+<span class="cmd">New-Item</span> <span class="str">'C:\temp\x'</span> <span class="param">-ItemType</span> Directory
+<span class="cmd">Copy-Item</span> <span class="str">'src'</span> <span class="str">'dst'</span> <span class="param">-Recurse</span>
+<span class="cmd">Move-Item</span> <span class="str">'a.txt'</span> <span class="str">'b.txt'</span>
+<span class="cmd">Remove-Item</span> <span class="str">'folder'</span> <span class="param">-Recurse</span> <span class="param">-Force</span>
+<span class="cmd">Rename-Item</span> <span class="str">'old.txt'</span> <span class="str">'new.txt'</span></code></pre>
+      </div>
+    </div>
+
+    <!-- CONTENIDO ARCHIVOS -->
+    <div class="card">
+      <div class="card-header"><span class="icon">📄</span><h2>Lectura &amp; Escritura</h2></div>
+      <div class="card-body">
+        <pre><code><span class="cm"># Leer</span>
+<span class="cmd">Get-Content</span> <span class="str">file.txt</span>
+<span class="cmd">Get-Content</span> <span class="str">big.log</span> <span class="param">-Tail</span> <span class="num">50</span>
+<span class="cmd">Get-Content</span> <span class="str">file.txt</span> <span class="param">-TotalCount</span> <span class="num">10</span>
+
+<span class="cm"># Escribir</span>
+<span class="str">"Hola mundo"</span> <span class="op">|</span> <span class="cmd">Set-Content</span> <span class="str">out.txt</span>
+<span class="str">"línea extra"</span> <span class="op">|</span> <span class="cmd">Add-Content</span> <span class="str">out.txt</span>
+<span class="cmd">Out-File</span> <span class="param">-FilePath</span> <span class="str">log.txt</span> <span class="param">-Append</span>
+
+<span class="cm"># CSV / JSON</span>
+<span class="cmd">Import-Csv</span> <span class="str">data.csv</span>
+<span class="var">$data</span> <span class="op">|</span> <span class="cmd">Export-Csv</span> <span class="str">out.csv</span> <span class="param">-NoTypeInformation</span>
+<span class="cmd">Get-Content</span> <span class="str">data.json</span> <span class="op">|</span> <span class="cmd">ConvertFrom-Json</span>
+<span class="var">$obj</span> <span class="op">|</span> <span class="cmd">ConvertTo-Json</span> <span class="param">-Depth</span> <span class="num">5</span></code></pre>
+      </div>
+    </div>
+
+    <!-- VARIABLES Y TIPOS -->
+    <div class="card">
+      <div class="card-header"><span class="icon">💡</span><h2>Variables &amp; Tipos</h2></div>
+      <div class="card-body">
+        <pre><code><span class="var">$nombre</span> <span class="op">=</span> <span class="str">"Álvaro"</span>
+<span class="var">$num</span>    <span class="op">=</span> <span class="num">42</span>
+<span class="var">$lista</span>  <span class="op">=</span> <span class="op">@(</span><span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span><span class="op">)</span>
+<span class="var">$hash</span>   <span class="op">=</span> <span class="op">@{</span> nombre <span class="op">=</span> <span class="str">"x"</span>; edad <span class="op">=</span> <span class="num">30</span> <span class="op">}</span>
+
+<span class="cm"># Tipado explícito</span>
+<span class="op">[</span><span class="type">int</span><span class="op">]</span><span class="var">$x</span> <span class="op">=</span> <span class="str">"5"</span>
+<span class="op">[</span><span class="type">string</span><span class="op">]</span><span class="var">$s</span> <span class="op">=</span> <span class="num">123</span>
+<span class="op">[</span><span class="type">bool</span><span class="op">]</span><span class="var">$b</span> <span class="op">=</span> <span class="var">$true</span>
+<span class="op">[</span><span class="type">datetime</span><span class="op">]</span><span class="var">$d</span> <span class="op">=</span> <span class="str">"2025-01-01"</span>
+<span class="op">[</span><span class="type">array</span><span class="op">]</span><span class="var">$arr</span> <span class="op">=</span> <span class="op">@()</span>
+
+<span class="cm"># Interpolación</span>
+<span class="str">"Hola <span class="var">$nombre</span>, tienes <span class="var">$num</span> mensajes"</span>
+<span class="str">"Resultado: $(<span class="num">2</span> + <span class="num">2</span>)"</span>
+
+<span class="cm"># Variables especiales</span>
+<span class="var">$_</span>          <span class="cm"># objeto actual en pipeline</span>
+<span class="var">$?</span>          <span class="cm"># último resultado (bool)</span>
+<span class="var">$LASTEXITCODE</span> <span class="cm"># exit code último proceso</span>
+<span class="var">$PSVersionTable</span><span class="op">.</span>PSVersion</code></pre>
+      </div>
+    </div>
+
+    <!-- OPERADORES -->
+    <div class="card">
+      <div class="card-header"><span class="icon">⚡</span><h2>Operadores</h2></div>
+      <div class="card-body">
+        <div class="table-wrap">
+          <table>
+            <tr><th>Operador</th><th>Descripción</th></tr>
+            <tr><td>-eq / -ne</td><td>igual / distinto</td></tr>
+            <tr><td>-gt / -lt</td><td>mayor / menor</td></tr>
+            <tr><td>-ge / -le</td><td>mayor igual / menor igual</td></tr>
+            <tr><td>-like</td><td>wildcard (*txt*)</td></tr>
+            <tr><td>-match</td><td>regex</td></tr>
+            <tr><td>-contains</td><td>array contiene valor</td></tr>
+            <tr><td>-in</td><td>valor en array</td></tr>
+            <tr><td>-not / !</td><td>negación lógica</td></tr>
+            <tr><td>-and / -or</td><td>lógico AND / OR</td></tr>
+            <tr><td>-replace</td><td>reemplazar regex</td></tr>
+            <tr><td>-split</td><td>dividir string</td></tr>
+            <tr><td>-join</td><td>unir array</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTROL FLUJO -->
+    <div class="card span2">
+      <div class="card-header"><span class="icon">🔀</span><h2>Control de flujo</h2></div>
+      <div class="card-body">
+        <div class="two-col">
+          <div>
+            <div class="label">Condicionales</div>
+            <pre><code><span class="kw">if</span> (<span class="var">$x</span> <span class="op">-gt</span> <span class="num">10</span>) {
+  <span class="str">"mayor"</span>
+} <span class="kw">elseif</span> (<span class="var">$x</span> <span class="op">-eq</span> <span class="num">10</span>) {
+  <span class="str">"igual"</span>
+} <span class="kw">else</span> {
+  <span class="str">"menor"</span>
+}
+
+<span class="kw">switch</span> (<span class="var">$color</span>) {
+  <span class="str">"rojo"</span>  { <span class="str">"STOP"</span> }
+  <span class="str">"verde"</span> { <span class="str">"GO"</span>   }
+  <span class="kw">default</span> { <span class="str">"?"</span>    }
+}</code></pre>
+          </div>
+          <div>
+            <div class="label">Bucles</div>
+            <pre><code><span class="kw">foreach</span> (<span class="var">$item</span> <span class="kw">in</span> <span class="var">$lista</span>) {
+  <span class="cmd">Write-Host</span> <span class="var">$item</span>
+}
+
+<span class="kw">for</span> (<span class="var">$i</span><span class="op">=</span><span class="num">0</span>; <span class="var">$i</span> <span class="op">-lt</span> <span class="num">10</span>; <span class="var">$i</span><span class="op">++</span>) {
+  <span class="kw">if</span> (<span class="var">$i</span> <span class="op">-eq</span> <span class="num">5</span>) { <span class="kw">continue</span> }
+  <span class="var">$i</span>
+}
+
+<span class="kw">while</span> (<span class="var">$running</span>) {
+  <span class="cm"># ...</span>
+}
+
+<span class="num">1</span><span class="op">..</span><span class="num">10</span> <span class="op">|</span> <span class="cmd">ForEach-Object</span> {
+  <span class="var">$_</span> <span class="op">*</span> <span class="num">2</span>
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FUNCIONES -->
+    <div class="card span2">
+      <div class="card-header"><span class="icon">🧩</span><h2>Funciones &amp; Scripts</h2></div>
+      <div class="card-body">
+        <div class="two-col">
+          <div>
+            <div class="label">Definir función</div>
+            <pre><code><span class="kw">function</span> <span class="cmd">Get-Greeting</span> {
+  <span class="kw">param</span>(
+    <span class="op">[</span><span class="type">string</span><span class="op">]</span><span class="var">$Name</span> <span class="op">=</span> <span class="str">"Mundo"</span>,
+    <span class="op">[</span><span class="type">switch</span><span class="op">]</span><span class="var">$Loud</span>
+  )
+  <span class="var">$msg</span> <span class="op">=</span> <span class="str">"Hola, <span class="var">$Name</span>!"</span>
+  <span class="kw">if</span> (<span class="var">$Loud</span>) { <span class="var">$msg</span><span class="op">.</span>ToUpper() }
+  <span class="kw">else</span> { <span class="var">$msg</span> }
+}
+
+<span class="cmd">Get-Greeting</span> <span class="param">-Name</span> <span class="str">"Álvaro"</span> <span class="param">-Loud</span></code></pre>
+          </div>
+          <div>
+            <div class="label">Parámetros avanzados</div>
+            <pre><code><span class="kw">function</span> <span class="cmd">Deploy-App</span> {
+  [CmdletBinding(SupportsShouldProcess)]
+  <span class="kw">param</span>(
+    <span class="op">[</span><span class="type">Parameter</span>(Mandatory)<span class="op">]</span>
+    <span class="op">[</span><span class="type">string</span><span class="op">]</span><span class="var">$Environment</span>,
+
+    <span class="op">[</span><span class="type">ValidateSet</span>(<span class="str">'prod'</span>,<span class="str">'stage'</span>)<span class="op">]</span>
+    <span class="op">[</span><span class="type">string</span><span class="op">]</span><span class="var">$Target</span> <span class="op">=</span> <span class="str">'stage'</span>,
+
+    <span class="op">[</span><span class="type">int</span><span class="op">]</span><span class="var">$Timeout</span> <span class="op">=</span> <span class="num">120</span>
+  )
+  <span class="cm"># ...</span>
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PIPELINE -->
+    <div class="card span2">
+      <div class="card-header"><span class="icon">🔗</span><h2>Pipeline &amp; Filtros</h2></div>
+      <div class="card-body">
+        <pre><code><span class="cm"># Filtrar objetos</span>
+<span class="cmd">Get-Process</span> <span class="op">|</span> <span class="cmd">Where-Object</span> { <span class="var">$_</span><span class="op">.</span>CPU <span class="op">-gt</span> <span class="num">10</span> }
+<span class="cmd">Get-Process</span> <span class="op">|</span> <span class="cmd">Where-Object</span> CPU <span class="op">-gt</span> <span class="num">10</span>    <span class="cm"># sintaxis corta</span>
+
+<span class="cm"># Seleccionar propiedades</span>
+<span class="cmd">Get-Process</span> <span class="op">|</span> <span class="cmd">Select-Object</span> Name, CPU, Id <span class="op">|</span> <span class="cmd">Sort-Object</span> CPU <span class="param">-Descending</span>
+
+<span class="cm"># Agrupar y medir</span>
+<span class="cmd">Get-Service</span> <span class="op">|</span> <span class="cmd">Group-Object</span> Status
+<span class="cmd">Get-ChildItem</span> <span class="op">|</span> <span class="cmd">Measure-Object</span> Length <span class="param">-Sum</span> <span class="param">-Maximum</span> <span class="param">-Average</span>
+
+<span class="cm"># Formatear salida</span>
+<span class="cmd">Get-Process</span> <span class="op">|</span> <span class="cmd">Format-Table</span> Name, CPU <span class="param">-AutoSize</span>
+<span class="cmd">Get-Service</span>  <span class="op">|</span> <span class="cmd">Format-List</span>  Name, Status, DisplayName
+<span class="cmd">Get-Process</span> <span class="op">|</span> <span class="cmd">Out-GridView</span>  <span class="cm"># ventana gráfica (Windows)</span>
+<span class="cmd">Get-Process</span> <span class="op">|</span> <span class="cmd">Export-Csv</span> procs.csv <span class="param">-NoTypeInformation</span></code></pre>
+      </div>
+    </div>
+
+    <!-- PROCESOS Y SERVICIOS -->
+    <div class="card">
+      <div class="card-header"><span class="icon">⚙️</span><h2>Procesos &amp; Servicios</h2></div>
+      <div class="card-body">
+        <pre><code><span class="cm"># Procesos</span>
+<span class="cmd">Get-Process</span>
+<span class="cmd">Get-Process</span> <span class="param">-Name</span> <span class="str">"chrome"</span>
+<span class="cmd">Start-Process</span> <span class="str">"notepad.exe"</span>
+<span class="cmd">Stop-Process</span> <span class="param">-Name</span> <span class="str">"chrome"</span> <span class="param">-Force</span>
+<span class="cmd">Stop-Process</span> <span class="param">-Id</span> <span class="num">1234</span>
+<span class="cmd">Wait-Process</span> <span class="param">-Name</span> <span class="str">"setup"</span>
+
+<span class="cm"># Servicios</span>
+<span class="cmd">Get-Service</span>
+<span class="cmd">Get-Service</span> <span class="param">-Name</span> <span class="str">"wuauserv"</span>
+<span class="cmd">Start-Service</span>   <span class="str">"Spooler"</span>
+<span class="cmd">Stop-Service</span>    <span class="str">"Spooler"</span>
+<span class="cmd">Restart-Service</span> <span class="str">"Spooler"</span>
+<span class="cmd">Set-Service</span> <span class="param">-Name</span> <span class="str">"svc"</span> <span class="param">-StartupType</span> Automatic</code></pre>
+      </div>
+    </div>
+
+    <!-- RED -->
+    <div class="card">
+      <div class="card-header"><span class="icon">🌐</span><h2>Red</h2></div>
+      <div class="card-body">
+        <pre><code><span class="cm"># Conectividad</span>
+<span class="cmd">Test-Connection</span> <span class="str">"8.8.8.8"</span>
+<span class="cmd">Test-Connection</span> <span class="str">"google.com"</span> <span class="param">-Count</span> <span class="num">4</span>
+<span class="cmd">Test-NetConnection</span> <span class="str">"google.com"</span> <span class="param">-Port</span> <span class="num">443</span>
+<span class="cmd">Resolve-DnsName</span> <span class="str">"google.com"</span>
+
+<span class="cm"># Info de red</span>
+<span class="cmd">Get-NetIPAddress</span>
+<span class="cmd">Get-NetAdapter</span>
+<span class="cmd">Get-NetRoute</span>
+<span class="cmd">netstat</span> <span class="flag">-ano</span>
+
+<span class="cm"># HTTP</span>
+<span class="cmd">Invoke-WebRequest</span> <span class="str">"https://api.example.com"</span>
+<span class="var">$r</span> <span class="op">=</span> <span class="cmd">Invoke-RestMethod</span> <span class="str">"https://api.example.com/users"</span>
+<span class="cmd">Invoke-RestMethod</span> <span class="param">-Uri</span> <span class="var">$url</span> <span class="param">-Method</span> POST <span class="param">-Body</span> (<span class="var">$data</span> <span class="op">|</span> <span class="cmd">ConvertTo-Json</span>) <span class="param">-ContentType</span> <span class="str">"application/json"</span></code></pre>
+      </div>
+    </div>
+
+    <!-- ERRORES -->
+    <div class="card">
+      <div class="card-header"><span class="icon">🛡️</span><h2>Manejo de errores</h2></div>
+      <div class="card-body">
+        <pre><code><span class="kw">try</span> {
+  <span class="cmd">Get-Item</span> <span class="str">"C:\noexiste"</span> <span class="param">-ErrorAction</span> Stop
+} <span class="kw">catch</span> [<span class="type">System.IO.FileNotFoundException</span>] {
+  <span class="cmd">Write-Warning</span> <span class="str">"Archivo no encontrado"</span>
+} <span class="kw">catch</span> {
+  <span class="cmd">Write-Error</span> <span class="var">$_</span><span class="op">.</span>Exception<span class="op">.</span>Message
+} <span class="kw">finally</span> {
+  <span class="cmd">Write-Host</span> <span class="str">"Limpieza..."</span>
+}
+
+<span class="cm"># Preferencia de errores</span>
+<span class="var">$ErrorActionPreference</span> <span class="op">=</span> <span class="str">"Stop"</span>  <span class="cm"># Stop|Continue|SilentlyContinue</span>
+
+<span class="cm"># Por comando</span>
+<span class="cmd">Get-Item</span> <span class="str">"x"</span> <span class="param">-ErrorAction</span> SilentlyContinue
+<span class="cmd">Get-Item</span> <span class="str">"x"</span> <span class="param">-ErrorAction</span> Stop</code></pre>
+      </div>
+    </div>
+
+    <!-- REGISTRO -->
+    <div class="card">
+      <div class="card-header"><span class="icon">🗂️</span><h2>Registro &amp; Módulos</h2></div>
+      <div class="card-body">
+        <div class="label">Registro de Windows</div>
+        <pre><code><span class="cmd">Get-Item</span>  <span class="str">"HKLM:\SOFTWARE\Microsoft"</span>
+<span class="cmd">Get-ItemProperty</span> <span class="str">"HKLM:\...\Run"</span>
+<span class="cmd">Set-ItemProperty</span> <span class="param">-Path</span> <span class="var">$key</span> <span class="param">-Name</span> <span class="str">"Val"</span> <span class="param">-Value</span> <span class="str">"1"</span>
+<span class="cmd">New-Item</span> <span class="str">"HKCU:\SOFTWARE\MiApp"</span></code></pre>
+
+        <div class="label">Módulos</div>
+        <pre><code><span class="cmd">Get-Module</span> <span class="param">-ListAvailable</span>
+<span class="cmd">Import-Module</span> <span class="str">"ActiveDirectory"</span>
+<span class="cmd">Install-Module</span> <span class="str">"PSReadLine"</span> <span class="param">-Scope</span> CurrentUser
+<span class="cmd">Update-Module</span>  <span class="str">"Az"</span>
+<span class="cmd">Remove-Module</span>  <span class="str">"MiModulo"</span></code></pre>
+      </div>
+    </div>
+
+    <!-- STRINGS & REGEX -->
+    <div class="card span2">
+      <div class="card-header"><span class="icon">🔤</span><h2>Strings, Regex &amp; Fechas</h2></div>
+      <div class="card-body">
+        <div class="two-col">
+          <div>
+            <div class="label">Manipulación de strings</div>
+            <pre><code><span class="var">$s</span> <span class="op">=</span> <span class="str">"Hola Mundo"</span>
+<span class="var">$s</span><span class="op">.</span>ToUpper()
+<span class="var">$s</span><span class="op">.</span>ToLower()
+<span class="var">$s</span><span class="op">.</span>Length
+<span class="var">$s</span><span class="op">.</span>Trim()
+<span class="var">$s</span><span class="op">.</span>Replace(<span class="str">"Hola"</span>, <span class="str">"Hey"</span>)
+<span class="var">$s</span><span class="op">.</span>Split(<span class="str">" "</span>)
+<span class="var">$s</span><span class="op">.</span>StartsWith(<span class="str">"Hola"</span>)
+<span class="var">$s</span><span class="op">.</span>Contains(<span class="str">"Mundo"</span>)
+<span class="var">$s</span><span class="op">.</span>Substring(<span class="num">5</span>, <span class="num">5</span>)
+<span class="var">$s</span> <span class="op">-replace</span> <span class="str">'[aeiou]'</span>, <span class="str">'*'</span>
+<span class="var">$s</span> <span class="op">-match</span> <span class="str">'\d+'</span>; <span class="var">$Matches</span>[<span class="num">0</span>]
+<span class="str">"-"</span> <span class="op">*</span> <span class="num">40</span>               <span class="cm"># repetir</span></code></pre>
+          </div>
+          <div>
+            <div class="label">Fechas y tiempo</div>
+            <pre><code><span class="cmd">Get-Date</span>
+<span class="cmd">Get-Date</span> <span class="param">-Format</span> <span class="str">"yyyy-MM-dd HH:mm:ss"</span>
+<span class="cmd">Get-Date</span> <span class="param">-Format</span> <span class="str">"dd/MM/yyyy"</span>
+(<span class="cmd">Get-Date</span>)<span class="op">.</span>AddDays(<span class="num">7</span>)
+(<span class="cmd">Get-Date</span>)<span class="op">.</span>AddHours(<span class="op">-</span><span class="num">3</span>)
+(<span class="cmd">Get-Date</span>)<span class="op">.</span>DayOfWeek
+(<span class="cmd">Get-Date</span>)<span class="op">.</span>Year
+(<span class="cmd">Get-Date</span>)<span class="op">.</span>Month
+
+<span class="op">[</span><span class="type">datetime</span><span class="op">]</span><span class="str">"2025-06-15"</span>
+(<span class="cmd">Measure-Command</span> {
+  <span class="cm"># código a medir</span>
+  <span class="cmd">Start-Sleep</span> <span class="param">-Milliseconds</span> <span class="num">200</span>
+})<span class="op">.</span>TotalMilliseconds</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PERFILES & MISC -->
+    <div class="card span2">
+      <div class="card-header"><span class="icon">🔧</span><h2>Perfiles &amp; Comandos útiles</h2></div>
+      <div class="card-body">
+        <div class="two-col">
+          <div>
+            <div class="label">Perfil y ayuda</div>
+            <pre><code><span class="cm"># Editar perfil (equivalente a .bashrc)</span>
+<span class="cmd">notepad</span> <span class="var">$PROFILE</span>
+<span class="var">$PROFILE</span><span class="op">.</span>CurrentUserCurrentHost
+
+<span class="cm"># Ayuda</span>
+<span class="cmd">Get-Help</span> <span class="cmd">Get-Process</span> <span class="param">-Full</span>
+<span class="cmd">Get-Help</span> <span class="cmd">Get-Process</span> <span class="param">-Examples</span>
+<span class="cmd">Get-Command</span> <span class="param">-Verb</span> <span class="str">"Get"</span>
+<span class="cmd">Get-Command</span> <span class="param">-Noun</span> <span class="str">"Service"</span>
+<span class="cmd">Get-Alias</span>
+<span class="cmd">Get-Member</span>  <span class="cm"># propiedades de objetos</span>
+<span class="var">$obj</span> <span class="op">|</span> <span class="cmd">Get-Member</span></code></pre>
+          </div>
+          <div>
+            <div class="label">Utilidades del sistema</div>
+            <pre><code><span class="cm"># Info del sistema</span>
+<span class="cmd">Get-ComputerInfo</span>
+<span class="cmd">Get-WmiObject</span> Win32_OperatingSystem
+<span class="cmd">systeminfo</span>
+
+<span class="cm"># Variables de entorno</span>
+<span class="var">$env:PATH</span>
+<span class="var">$env:USERNAME</span>
+<span class="var">$env:USERPROFILE</span>
+<span class="op">[</span><span class="type">Environment</span><span class="op">]</span>::SetEnvironmentVariable(<span class="str">"MY_VAR"</span>, <span class="str">"val"</span>, <span class="str">"User"</span>)
+
+<span class="cm"># Ejecutar elevado</span>
+<span class="cmd">Start-Process</span> powershell <span class="param">-Verb</span> RunAs
+<span class="cm"># Execution policy</span>
+<span class="cmd">Set-ExecutionPolicy</span> RemoteSigned <span class="param">-Scope</span> CurrentUser</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>PowerShell Cheatsheet &nbsp;·&nbsp; <span>Generado con Claude</span> &nbsp;·&nbsp; learn.microsoft.com/powershell</footer>
+
+</div>
+</body>
+</html>

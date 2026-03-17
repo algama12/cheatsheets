@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dev Cheatsheets</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0b;
+    --surface: #111113;
+    --card: #161618;
+    --border: #222226;
+    --text: #e8e8ea;
+    --muted: #555560;
+    --red: #FF2D20;
+    --amber: #f59e0b;
+    --blue: #2e6bff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 80px 24px 120px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 72px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 14px;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+  }
+
+  .badge-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 6px #4ade80;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 900;
+    font-size: clamp(40px, 7vw, 72px);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: #fff;
+    margin-bottom: 16px;
+  }
+
+  h1 span {
+    background: linear-gradient(135deg, var(--red), var(--amber), var(--blue));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 400px;
+    margin: 0 auto;
+  }
+
+  /* Cards grid */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+
+  .card {
+    position: relative;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    text-decoration: none;
+    color: inherit;
+    overflow: hidden;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    cursor: pointer;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--accent-color);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 50% at 50% 0%, var(--accent-glow), transparent);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+  }
+
+  .card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent-color);
+  }
+
+  .card:hover::before { opacity: 1; }
+  .card:hover::after { opacity: 1; }
+
+  /* Laravel */
+  .card-laravel {
+    --accent-color: #FF2D20;
+    --accent-glow: rgba(255,45,32,0.06);
+  }
+
+  /* Unix */
+  .card-unix {
+    --accent-color: #f59e0b;
+    --accent-glow: rgba(245,158,11,0.06);
+  }
+
+  /* PowerShell */
+  .card-powershell {
+    --accent-color: #2e6bff;
+    --accent-glow: rgba(46,107,255,0.06);
+  }
+
+  .card-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    border: 1px solid rgba(255,255,255,0.06);
+    background: rgba(255,255,255,0.04);
+    flex-shrink: 0;
+  }
+
+  .card-laravel .card-icon { background: rgba(255,45,32,0.1); border-color: rgba(255,45,32,0.2); }
+  .card-unix .card-icon { background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.2); }
+  .card-powershell .card-icon { background: rgba(46,107,255,0.1); border-color: rgba(46,107,255,0.2); }
+
+  .card-meta {
+    flex: 1;
+  }
+
+  .card-tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .card-laravel .card-tag { color: #FF2D20; }
+  .card-unix .card-tag { color: #f59e0b; }
+  .card-powershell .card-tag { color: #2e6bff; }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 20px;
+    color: #fff;
+    margin-bottom: 8px;
+    line-height: 1.1;
+  }
+
+  .card-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .card-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .topic {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 100px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .card-arrow {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 14px;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+    background: rgba(255,255,255,0.03);
+  }
+
+  .card:hover .card-arrow {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    color: #fff;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  .footer a {
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+
+  .footer a:hover {
+    color: var(--text);
+  }
+
+  /* Glow orbs */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(100px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.15;
+  }
+
+  .orb-red {
+    width: 400px;
+    height: 400px;
+    background: #FF2D20;
+    top: -100px;
+    right: -100px;
+    opacity: 0.06;
+  }
+
+  .orb-blue {
+    width: 300px;
+    height: 300px;
+    background: #2e6bff;
+    bottom: -50px;
+    left: -50px;
+    opacity: 0.06;
+  }
+</style>
+</head>
+<body>
+
+<div class="orb orb-red"></div>
+<div class="orb orb-blue"></div>
+
+<div class="wrapper">
+
+  <header class="header">
+    <div class="badge">
+      <span class="badge-dot"></span>
+      Quick Reference
+    </div>
+    <h1>Dev <span>Cheatsheets</span></h1>
+    <p class="subtitle">Referencias rápidas para las herramientas que usas todos los días.</p>
+  </header>
+
+  <div class="cards">
+
+    <a class="card card-laravel" href="laravel-cheatsheet.html">
+      <div class="card-icon">🔴</div>
+      <div class="card-meta">
+        <div class="card-tag">PHP Framework</div>
+        <div class="card-title">Laravel</div>
+        <div class="card-desc">Artisan, Eloquent, rutas, middlewares, migraciones y más.</div>
+      </div>
+      <div class="card-footer">
+        <div class="card-topics">
+          <span class="topic">Eloquent</span>
+          <span class="topic">Artisan</span>
+          <span class="topic">Routing</span>
+        </div>
+        <div class="card-arrow">→</div>
+      </div>
+    </a>
+
+    <a class="card card-unix" href="unix-cheatsheet.html">
+      <div class="card-icon">🟡</div>
+      <div class="card-meta">
+        <div class="card-tag">Sistema Operativo</div>
+        <div class="card-title">Unix / Linux</div>
+        <div class="card-desc">Comandos de terminal, permisos, procesos, redes y scripting.</div>
+      </div>
+      <div class="card-footer">
+        <div class="card-topics">
+          <span class="topic">Bash</span>
+          <span class="topic">Permisos</span>
+          <span class="topic">Procesos</span>
+        </div>
+        <div class="card-arrow">→</div>
+      </div>
+    </a>
+
+    <a class="card card-powershell" href="powershell-cheatsheet.html">
+      <div class="card-icon">🔵</div>
+      <div class="card-meta">
+        <div class="card-tag">Windows CLI</div>
+        <div class="card-title">PowerShell</div>
+        <div class="card-desc">Cmdlets, pipelines, módulos, scripting y administración del sistema.</div>
+      </div>
+      <div class="card-footer">
+        <div class="card-topics">
+          <span class="topic">Cmdlets</span>
+          <span class="topic">Pipeline</span>
+          <span class="topic">Scripts</span>
+        </div>
+        <div class="card-arrow">→</div>
+      </div>
+    </a>
+
+  </div>
+
+  <div class="footer">
+    Hecho con ☕ &nbsp;·&nbsp; <a href="https://github.com" target="_blank">GitHub Pages</a>
+  </div>
+
+</div>
+
+</body>
+</html>
